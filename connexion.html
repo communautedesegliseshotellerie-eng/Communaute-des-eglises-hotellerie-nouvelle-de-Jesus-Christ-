@@ -66,16 +66,20 @@ async function chargerEglises(){
   });
 }
 
-async function afficher(){
-  const { data:{ session } } = await sb.auth.getSession();
-  $("vueAuth").hidden = !!session;
-  $("vueMembre").hidden = !session;
-  if(!session) return;
-  const { data:p } = await sb.from("profiles").select("nom,statut,role").eq("id", session.user.id).single();
-  $("titre").textContent = "Bienvenue " + ((p && p.nom) || "");
-  $("etat").textContent = p && p.statut === "valide"
-    ? "Votre compte est validé. Votre espace membre arrive bientôt."
-    : "Votre inscription est en attente de validation par l'administrateur.";
+async function chargerEglises(){
+  const s = $("inEglise");
+  const { data, error } = await sb.from("eglises").select("id,nom,ville").order("nom");
+  if(error || !data || !data.length){
+    s.innerHTML = '<option value="">Aucune église disponible</option>';
+    dire("Liste des églises indisponible : " + (error ? error.message : "table vide"));
+    return;
+  }
+  s.innerHTML = '<option value="">Choisissez votre église</option>';
+  data.forEach(e => {
+    const o = document.createElement("option");
+    o.value = e.id; o.textContent = e.nom + " - " + e.ville;
+    s.appendChild(o);
+  });
 }
 
 $("fIn").onsubmit = async e => {
