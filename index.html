@@ -5,41 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ</title>
 <style>
+html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,sans-serif;background:#f3f6fc;color:#14213d;text-align:center}
-header{background:#fff;padding:28px 20px;border-bottom:6px solid #0b2e99}
+nav{position:sticky;top:0;background:#0b2e99;display:flex;gap:18px;overflow-x:auto;padding:14px}
+nav a{color:#fff;text-decoration:none;white-space:nowrap}
+header{background:#fff;padding:28px 20px;border-bottom:6px solid #e30613}
 header img{width:210px;max-width:70%}
-h1{color:#0b2e99;font-size:1.5rem}
+h1,h2,h3{color:#0b2e99}
+h1{font-size:1.5rem}
 .d{font-style:italic;font-size:1.2rem}
 .b{display:inline-block;margin:6px;padding:12px 22px;border-radius:999px;background:#0b2e99;color:#fff;border:2px solid #0b2e99;font-size:1rem}
 .b.o{background:#fff;color:#0b2e99}
-section{max-width:900px;margin:auto;padding:28px 18px}
-h2{color:#0b2e99}
+section{max-width:900px;margin:auto;padding:28px 18px;scroll-margin-top:50px}
 .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .c{background:#fff;border-radius:16px;padding:18px;border-top:5px solid #e30613}
-.c h3{margin:0;color:#0b2e99}
-small{color:#5b6475}
+.c h3{margin:0}
 footer{background:#0b2e99;color:#fff;padding:22px;font-size:.85rem}
 </style>
 </head>
 <body>
+<nav>
+<a href="#presentation">Présentation</a>
+<a href="#eglises">Églises</a>
+<a href="#predications">Prédications</a>
+<a href="#evenements">Événements</a>
+<a href="#responsables">Responsables</a>
+<a href="#contact">Contact</a>
+</nav>
 <header>
-<img src="logo.png" alt="Logo de la Communauté" onerror="this.style.display='none'">
+<img src="3CC7D327-C9BA-4295-B34C-406E018F7F65.png" alt="Logo" onerror="this.style.display='none'">
 <h1>Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ</h1>
 <p class="d">Amour - sauver - salut</p>
 <button class="b" onclick="s()">Se connecter</button>
 <button class="b o" onclick="s()">S'inscrire</button>
 </header>
-<section>
-<h2>Bienvenue dans notre Église</h2>
-<p>Une communauté de plusieurs églises, unies par une même foi en Jésus-Christ.</p>
+<section id="presentation">
+<h2>Qui sommes-nous ?</h2>
+<p>Nous sommes une communauté de plusieurs églises, unies par une même foi en Jésus-Christ.</p>
 </section>
-<section>
+<section id="eglises">
 <h2>Nos églises</h2>
 <div class="g">
-<div class="c"><h3>Église centrale</h3><p>Kinshasa</p><small>Horaires des cultes : bientôt</small></div>
-<div class="c"><h3>Église de Mbuba</h3><p>Mbuba, Kongo Central</p><small>Horaires des cultes : bientôt</small></div>
-<div class="c"><h3>Église de Ngeba</h3><p>Ngeba, Kongo Central</p><small>Horaires des cultes : bientôt</small></div>
+<div class="c"><h3>Église centrale</h3><p>Kinshasa</p></div>
+<div class="c"><h3>Église de Mbuba</h3><p>Mbuba, Kongo Central</p></div>
+<div class="c"><h3>Église de Ngeba</h3><p>Ngeba, Kongo Central</p></div>
 </div>
+</section>
+<section id="predications">
+<h2>Prédications et enseignements</h2>
+<div class="c">Les prédications seront bientôt disponibles.</div>
+</section>
+<section id="evenements">
+<h2>Événements et actualités</h2>
+<div class="c">Les prochains événements seront annoncés ici.</div>
+</section>
+<section id="responsables">
+<h2>Nos responsables</h2>
+<div class="c">La liste des responsables arrive bientôt.</div>
+</section>
+<section id="contact">
+<h2>Contact</h2>
+<div class="c">Kinshasa, RD Congo<br>Téléphone et e-mail : bientôt</div>
 </section>
 <footer>© 2026 Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ</footer>
 <script>
@@ -47,4 +73,3 @@ function s(){alert("L'espace membre arrive bientôt.")}
 </script>
 </body>
 </html>
-
