@@ -2,7 +2,7 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,sans-serif;background:#f3f6fc;color:#14213d;text-align:center;line-height:1.65}
 nav{position:sticky;top:0;background:#0b2e99;display:flex;gap:18px;overflow-x:auto;padding:14px;z-index:5}
 nav a{color:#fff;text-decoration:none;white-space:nowrap}
-.hero{position:relative;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 16px;background:#f3f6fc url("fond-carte-clair.jpg") center/cover no-repeat}
+.hero{position:relative;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 16px;background:#f3f6fc url("IMG_0881.jpeg") center/cover no-repeat}
 .hero img{width:min(78vw,340px);mix-blend-mode:multiply}
 .bienvenue{display:inline-block;padding:14px 44px;border-radius:14px;background:#d9262c;color:#fff;font-size:1.5rem;font-weight:800;letter-spacing:1px;text-decoration:none;box-shadow:0 5px 0 #e9b949}
 .titre{background:#fff;padding:22px 18px;border-bottom:6px solid #e30613}
