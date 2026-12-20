@@ -26,28 +26,7 @@
 
 <section>
 <h2>Dernières prédications</h2>
-
-<div class="vide">
-<span class="ico">🎙️</span>
-<h3>Bientôt disponibles</h3>
-<p>Les premières prédications seront publiées ici. Revenez très bientôt.</p>
-</div>
-
-<!--
-MODÈLE À COPIER POUR CHAQUE PRÉDICATION
-(remplace ce bloc "vide" par une grille .media-grid contenant les cartes)
-
-<div class="media-grid">
-  <div class="media">
-    <div class="vignette"><a class="play" href="LIEN_VIDEO_OU_AUDIO">▶</a></div>
-    <div class="txt">
-      <h3>Titre de la prédication</h3>
-      <small>Nom du prédicateur · 21 décembre 2026</small>
-      <a class="b" href="LIEN_VIDEO_OU_AUDIO">Écouter</a>
-    </div>
-  </div>
-</div>
--->
+<div id="zone"><div class="vide"><span class="ico">🎙️</span><h3>Chargement…</h3></div></div>
 </section>
 
 <section class="eglises">
@@ -65,5 +44,34 @@ MODÈLE À COPIER POUR CHAQUE PRÉDICATION
 </section>
 
 <footer><p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  "https://errlcstjuotsehathphs.supabase.co",
+  "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
+);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function dateFr(d){ if(!d) return ""; const [y,m,j]=d.split("-"); return j+"/"+m+"/"+y; }
+
+(async () => {
+  const zone = document.getElementById("zone");
+  const {data, error} = await sb.from("predications").select("*")
+    .order("date_pred",{ascending:false,nullsFirst:false}).order("id",{ascending:false});
+  if(error || !data || !data.length){
+    zone.innerHTML = '<div class="vide"><span class="ico">🎙️</span><h3>Bientôt disponibles</h3><p>Les premières prédications seront publiées ici. Revenez très bientôt.</p></div>';
+    return;
+  }
+  zone.innerHTML = '<div class="media-grid">' + data.map(p => {
+    const lien = /^https?:\/\//i.test(p.lien||"") ? esc(p.lien) : "";
+    const sous = [p.predicateur, dateFr(p.date_pred)].filter(Boolean).map(esc).join(" · ");
+    return `<div class="media">
+      <div class="vignette">${lien ? `<a class="play" href="${lien}" target="_blank" rel="noopener">▶</a>` : `<span class="play">▶</span>`}</div>
+      <div class="txt"><h3>${esc(p.titre)}</h3><small>${sous}</small>
+      ${lien ? `<a class="b" href="${lien}" target="_blank" rel="noopener">Écouter</a>` : ""}</div>
+    </div>`;
+  }).join("") + '</div>';
+})();
+</script>
 </body>
 </html>
