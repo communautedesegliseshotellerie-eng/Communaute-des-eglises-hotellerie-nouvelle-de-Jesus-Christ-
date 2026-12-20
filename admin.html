@@ -23,6 +23,7 @@
 .membre.valide{border-left-color:#1e9e4a}
 .membre h3{margin:0 0 2px;font-size:1.1rem}
 .membre p{margin:2px 0;color:var(--gris);font-size:.92rem;word-break:break-word}
+.membre img.aff{display:block;max-width:100%;max-height:220px;margin-top:10px;border-radius:12px;border:1px solid #c9d3ee}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#eaf0ff;color:var(--bleu)}
 .tag.en_attente{background:#fde8ea;color:#a1121c}
 .tag.valide{background:#e6f6ea;color:#17692f}
@@ -36,6 +37,8 @@
 .formu input:focus{outline:none;border-color:var(--bleu);box-shadow:0 0 0 3px rgba(11,46,153,.15)}
 .formu button{width:100%;margin-top:16px;cursor:pointer;font-family:inherit}
 .formu button:disabled{opacity:.6;cursor:wait}
+.formu .aide{font-size:.8rem;color:var(--gris);margin-top:4px}
+#apercu{display:none;max-width:100%;max-height:200px;margin-top:10px;border-radius:12px;border:1px solid #c9d3ee}
 .liste-t{max-width:640px;margin:0 auto 10px;text-align:left;font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--bleu)}
 #etat{max-width:640px;margin:0 auto 18px;font-weight:600}
 #info{max-width:640px;margin:0 auto 14px;padding:12px;border-radius:12px;font-weight:600;display:none}
@@ -112,6 +115,10 @@
 <input id="eHeure" placeholder="Ex. 15h00">
 <label for="eLieu">Lieu</label>
 <input id="eLieu" placeholder="Ex. Église centrale, Kinshasa">
+<label for="eAff">Affiche (facultatif)</label>
+<input id="eAff" type="file" accept="image/*">
+<div class="aide">Choisis une image dans ta pellicule. Elle est réduite automatiquement.</div>
+<img id="apercu" alt="Aperçu de l'affiche">
 <button class="b" type="submit">Publier</button>
 </form>
 <div class="liste-t">Événements publiés</div>
@@ -125,10 +132,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb = supabase.createClient(
-  "https://errlcstjuotsehathphs.supabase.co",
-  "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
-);
+const SB_URL = "https://errlcstjuotsehathphs.supabase.co";
+const sb = supabase.createClient(SB_URL, "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg");
+const PREFIXE = SB_URL + "/storage/v1/object/public/affiches/";
 const $ = id => document.getElementById(id);
 let membres = [], eglises = {}, filtre = "att", moiId = null, timerInfo = null;
 
@@ -259,6 +265,35 @@ $("fP").onsubmit = async ev => {
 };
 
 /* ---------- Événements ---------- */
+function cheminAffiche(url){
+  return (url && url.indexOf(PREFIXE) === 0) ? url.slice(PREFIXE.length) : null;
+}
+function reduireImage(file){
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1400;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(Math.max(w,h) > max){ const k = max/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0,0,w,h);
+      x.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? ok(b) : ko(new Error("Image illisible")), "image/jpeg", 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); ko(new Error("Image illisible")); };
+    img.src = u;
+  });
+}
+$("eAff").onchange = () => {
+  const f = $("eAff").files[0], a = $("apercu");
+  if(!f){ a.style.display = "none"; a.removeAttribute("src"); return; }
+  a.src = URL.createObjectURL(f);
+  a.style.display = "block";
+};
 async function chargerE(){
   const {data, error} = await sb.from("evenements").select("*").order("date_evt",{ascending:false});
   if(error){ $("listeE").innerHTML = '<p>Erreur : '+esc(error.message)+'</p>'; return; }
@@ -267,23 +302,42 @@ async function chargerE(){
     <div class="membre">
       <h3>${esc(p.titre)}</h3>
       <p>${dateFr(p.date_evt)} ${p.heure ? "· "+esc(p.heure) : ""} ${p.lieu ? "· "+esc(p.lieu) : ""}</p>
-      <div class="btns"><button class="r" data-del="evenements" data-id="${esc(p.id)}">Supprimer</button></div>
+      ${cheminAffiche(p.affiche_url) ? `<img class="aff" src="${esc(p.affiche_url)}" alt="Affiche">` : ""}
+      <div class="btns"><button class="r" data-del="evenements" data-id="${esc(p.id)}" data-aff="${esc(cheminAffiche(p.affiche_url) || "")}">Supprimer</button></div>
     </div>`).join("");
 }
 $("fE").onsubmit = async ev => {
   ev.preventDefault();
   const btn = ev.target.querySelector("button[type=submit]");
   btn.disabled = true;
+  let chemin = null, urlAff = null;
+  const f = $("eAff").files[0];
+  if(f){
+    try{
+      const blob = await reduireImage(f);
+      chemin = Date.now() + "-" + Math.random().toString(36).slice(2,8) + ".jpg";
+      const up = await sb.storage.from("affiches").upload(chemin, blob, {contentType:"image/jpeg"});
+      if(up.error){ btn.disabled = false; info("Erreur image : " + up.error.message, "err"); return; }
+      urlAff = PREFIXE + chemin;
+    }catch(e){
+      btn.disabled = false; info("Erreur image : " + e.message, "err"); return;
+    }
+  }
   const {data, error} = await sb.from("evenements").insert({
     titre: $("eTitre").value.trim(),
     date_evt: $("eDate").value,
     heure: $("eHeure").value.trim() || null,
-    lieu: $("eLieu").value.trim() || null
+    lieu: $("eLieu").value.trim() || null,
+    affiche_url: urlAff
   }).select();
   btn.disabled = false;
-  if(error){ info("Erreur : " + error.message, "err"); return; }
-  if(!data || !data.length){ info(REFUS, "err"); return; }
+  if(error || !data || !data.length){
+    if(chemin) await sb.storage.from("affiches").remove([chemin]);
+    info(error ? "Erreur : " + error.message : REFUS, "err");
+    return;
+  }
   $("fE").reset();
+  $("apercu").style.display = "none";
   info("Événement publié.", "ok");
   chargerE();
 };
@@ -292,13 +346,16 @@ $("fE").onsubmit = async ev => {
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("button[data-del]");
   if(!b) return;
-  if(!confirm("Supprimer définitivement ?")) return;
-  b.disabled = true;
   const table = b.dataset.del;
   if(table !== "predications" && table !== "evenements") return;
+  if(!confirm("Supprimer définitivement ?")) return;
+  b.disabled = true;
   const {data, error} = await sb.from(table).delete().eq("id", b.dataset.id).select();
   if(error){ info("Erreur : " + error.message, "err"); b.disabled = false; return; }
   if(!data || !data.length){ info(REFUS, "err"); b.disabled = false; return; }
+  if(table === "evenements" && b.dataset.aff){
+    await sb.storage.from("affiches").remove([b.dataset.aff]);
+  }
   info("Supprimé.", "ok");
   table === "predications" ? chargerP() : chargerE();
 });
