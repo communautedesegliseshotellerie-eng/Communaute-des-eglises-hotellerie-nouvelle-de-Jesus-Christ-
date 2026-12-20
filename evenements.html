@@ -50,10 +50,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SB_URL = "https://errlcstjuotsehathphs.supabase.co";
 const sb = supabase.createClient(
-  "https://errlcstjuotsehathphs.supabase.co",
+  SB_URL,
   "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
 );
+const PREFIXE = SB_URL + "/storage/v1/object/public/affiches/";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 const MOIS = ["JAN","FÉV","MARS","AVR","MAI","JUIN","JUIL","AOÛT","SEPT","OCT","NOV","DÉC"];
 
@@ -69,9 +71,12 @@ const MOIS = ["JAN","FÉV","MARS","AVR","MAI","JUIN","JUIL","AOÛT","SEPT","OCT"
   zone.innerHTML = data.map(e => {
     const [y,m,j] = e.date_evt.split("-");
     const detail = [e.heure, e.lieu].filter(Boolean).map(esc).join(" · ");
+    const aff = (e.affiche_url && e.affiche_url.indexOf(PREFIXE) === 0)
+      ? `<a href="${esc(e.affiche_url)}" target="_blank" rel="noopener"><img src="${esc(e.affiche_url)}" alt="Affiche : ${esc(e.titre)}" loading="lazy" style="display:block;width:100%;max-width:420px;margin-top:10px;border-radius:12px;border:1px solid #c9d3ee"></a>`
+      : "";
     return `<div class="evt">
       <div class="date-badge"><b>${MOIS[parseInt(m,10)-1]}</b><span>${parseInt(j,10)}</span></div>
-      <div><h3>${esc(e.titre)}</h3>${detail ? `<p>${detail}</p>` : ""}</div>
+      <div style="min-width:0"><h3>${esc(e.titre)}</h3>${detail ? `<p>${detail}</p>` : ""}${aff}</div>
     </div>`;
   }).join("");
 })();
