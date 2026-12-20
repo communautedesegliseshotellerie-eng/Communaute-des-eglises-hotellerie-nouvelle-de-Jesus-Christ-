@@ -4,29 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Événements – Hôtellerie Nouvelle</title>
+<title>Événements — Hôtellerie Nouvelle de Jésus-Christ</title>
 <link rel="stylesheet" href="style.css">
-<style>
-.ev-titre{margin:0 0 12px;font-size:1.2rem;text-align:left}
-.ev-sous{margin:0 0 14px;color:#5b6475;font-size:.95rem}
-.prog{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:6px}
-.prog li{display:grid;grid-template-columns:96px 60px 1fr;gap:4px;min-height:54px}
-.prog .j{display:flex;align-items:center;justify-content:center;background:#d00000;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.02em;text-transform:uppercase;text-align:center;padding:0 4px}
-.prog .h{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#0b1f6b;border:1px solid #d5dbef;font-weight:800;font-size:.85rem;line-height:1.2}
-.prog .a{display:flex;align-items:center;background:linear-gradient(90deg,#0b1f6b,#1e90ff);color:#fff;font-weight:700;font-size:.76rem;line-height:1.25;letter-spacing:.01em;text-transform:uppercase;padding:6px 12px;border-radius:0 26px 26px 0}
-.ev-vide{background:#fff;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 2px 14px rgba(11,46,153,.09);color:#5b6475}
-.ev-vide b{display:block;margin-bottom:6px;color:#0b2e99;font-size:1.05rem}
-.ev-lien{text-align:center;margin-top:18px;font-size:.95rem}
-.ev-lien a{color:#0b2e99;font-weight:600}
-@media(max-width:600px){
-.prog li{grid-template-columns:84px 54px 1fr}
-.prog .j{font-size:.74rem}
-.prog .h{font-size:.8rem}
-.prog .a{font-size:.7rem;padding:6px 10px}
-}
-</style>
 </head>
 <body>
+
 <nav>
 <a href="index.html">Accueil</a>
 <a href="histoire.html">Histoire</a>
@@ -37,31 +19,50 @@
 <a href="contact.html">Contact</a>
 </nav>
 
-<div class="titre"><h1>Événements</h1><p>Les rendez-vous à ne pas manquer dans nos églises.</p></div>
-
-<section>
-
-<h2 class="ev-titre">Cultes de la semaine</h2>
-<p class="ev-sous">Programme de l'église centrale de Kinshasa.</p>
-<ul class="prog">
-<li><span class="j">Lundi</span><span class="h">17H30<br>19H30</span><span class="a">Culte des déclarations</span></li>
-<li><span class="j">Mercredi</span><span class="h">17H00<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Vendredi</span><span class="h">17H00<br>19H30</span><span class="a">Culte de restauration et délivrance</span></li>
-<li><span class="j">Dimanche</span><span class="h">08H30<br>11H30</span><span class="a">Culte d'action de grâce et adoration</span></li>
-</ul>
-
-<h2 class="ev-titre">Prochains événements</h2>
-<div class="ev-vide">
-<b>Bientôt</b>
-Les prochains événements de la communauté seront annoncés ici.
+<div class="titre">
+<h1>Événements</h1>
+<p>Les rendez-vous de la communauté.</p>
 </div>
 
-<p class="ev-lien">Les horaires des extensions de Mbuba et de Ngeba sont sur la page <a href="eglises.html">Églises</a>.</p>
+<section>
+<h2>Prochains événements</h2>
 
+<div class="vide">
+<span class="ico">📅</span>
+<h3>Aucun événement annoncé</h3>
+<p>Les prochaines dates seront publiées ici. Restez connectés.</p>
+</div>
+
+<!--
+MODÈLE À COPIER POUR CHAQUE ÉVÉNEMENT
+
+<div class="evt">
+  <div class="date-badge"><b>DÉC</b><span>25</span></div>
+  <div>
+    <h3>Titre de l'événement</h3>
+    <p>Lieu · Heure</p>
+  </div>
+</div>
+-->
 </section>
 
-<footer>
-<p>© 2026 Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ</p>
-</footer>
+<section class="eglises">
+<h2>Rendez-vous réguliers</h2>
+<div class="cultes">
+<p style="margin-bottom:14px">Chaque semaine, à l'église centrale de Kinshasa :</p>
+<div class="prog" style="padding:0">
+<div class="jour"><b>Lundi</b><span class="h">17h30 – 19h30</span><small>Culte des déclarations</small></div>
+<div class="jour"><b>Mercredi</b><span class="h">17h00 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Vendredi</b><span class="h">17h00 – 19h30</span><small>Culte de restauration et délivrance</small></div>
+<div class="jour dim"><b>Dimanche</b><span class="h">8h30 – 11h30</span><small>Culte d'action de grâce et adoration</small></div>
+</div>
+<p style="text-align:center;margin-top:18px">
+<a class="b" href="eglises.html">Programme de chaque église</a>
+<a class="b o" href="contact.html">Nous contacter</a>
+</p>
+</div>
+</section>
+
+<footer><p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p></footer>
 </body>
 </html>
