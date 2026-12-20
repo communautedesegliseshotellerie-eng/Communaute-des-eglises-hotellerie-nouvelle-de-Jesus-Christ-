@@ -4,40 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Nos églises – Hôtellerie Nouvelle</title>
+<title>Nos églises — Hôtellerie Nouvelle de Jésus-Christ</title>
 <link rel="stylesheet" href="style.css">
-<style>
-.egl{display:flex;gap:22px;align-items:flex-start;background:#fff;border-radius:18px;padding:22px;margin:0 0 22px;box-shadow:0 2px 14px rgba(11,46,153,.09);scroll-margin-top:70px;text-align:left}
-.egl-photo{flex:none;width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid #0b2e99;background:#e6eaf7}
-.egl-corps{flex:1;min-width:0}
-.egl h2{margin:0 0 4px;font-size:1.3rem;text-align:left}
-.egl .lieu{display:inline-block;margin:0 0 14px;padding:3px 12px;border-radius:999px;background:#e6eaf7;color:#0b2e99;font-size:.85rem;font-weight:600}
-.egl dl{margin:0 0 18px}
-.egl dt{margin:10px 0 0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b6475}
-.egl dd{margin:2px 0 0;font-size:.97rem;line-height:1.45}
-.egl .appel{display:inline-block;margin-top:6px;padding:8px 16px;border-radius:999px;background:#0b2e99;color:#fff;text-decoration:none;font-weight:600;font-size:.9rem}
-.egl h3{margin:0 0 10px;font-size:1rem;text-transform:uppercase;letter-spacing:.04em}
-
-/* Programme des cultes : jour rouge | heures | activité bleue */
-.prog{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.prog li{display:grid;grid-template-columns:96px 60px 1fr;gap:4px;min-height:54px}
-.prog .j{display:flex;align-items:center;justify-content:center;background:#d00000;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.02em;text-transform:uppercase;text-align:center;padding:0 4px}
-.prog .h{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#0b1f6b;border:1px solid #d5dbef;font-weight:800;font-size:.85rem;line-height:1.2}
-.prog .a{display:flex;align-items:center;background:linear-gradient(90deg,#0b1f6b,#1e90ff);color:#fff;font-weight:700;font-size:.76rem;line-height:1.25;letter-spacing:.01em;text-transform:uppercase;padding:6px 12px;border-radius:0 26px 26px 0}
-
-@media(max-width:600px){
-.egl{flex-direction:column;align-items:center;padding:20px 14px}
-.egl-corps{width:100%}
-.egl .entete{text-align:center}
-.egl h2{text-align:center}
-.prog li{grid-template-columns:84px 54px 1fr}
-.prog .j{font-size:.74rem}
-.prog .h{font-size:.8rem}
-.prog .a{font-size:.7rem;padding:6px 10px}
-}
-</style>
 </head>
 <body>
+
 <nav>
 <a href="index.html">Accueil</a>
 <a href="histoire.html">Histoire</a>
@@ -48,74 +19,120 @@
 <a href="contact.html">Contact</a>
 </nav>
 
-<div class="titre"><h1>Nos églises</h1><p>Une même foi, trois lieux de culte.</p></div>
+<div class="titre">
+<h1>Nos églises</h1>
+<p>Une seule communauté, trois lieux où nous retrouver. Horaires, adresses et contacts.</p>
+</div>
 
-<section>
+<section class="eglises">
 
-<div class="egl" id="centrale">
-<img class="egl-photo" src="1fd8f9b1-2a0b-4357-99bb-b30ec5580721.jpeg" alt="Pasteur Philippe" onerror="this.style.display='none'">
-<div class="egl-corps">
-<div class="entete"><h2>Église centrale</h2><span class="lieu">Kinshasa</span></div>
-<dl>
-<dt>Responsable</dt><dd>Pasteur Philippe</dd>
-<dt>Adresse</dt><dd>Avenue Musendi n° 39 bis, quartier Sans Fil, commune de Mont-Ngafula</dd>
-<dt>Référence / arrêt</dt><dd>Terjaune, entrée Mundabi</dd>
-<dt>Contact</dt><dd>Hanania Marcel<br><a class="appel" href="tel:+243892367005">Appeler +243 892 367 005</a></dd>
-</dl>
-<h3>Programme des cultes</h3>
-<ul class="prog">
-<li><span class="j">Lundi</span><span class="h">17H30<br>19H30</span><span class="a">Culte des déclarations</span></li>
-<li><span class="j">Mercredi</span><span class="h">17H00<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Vendredi</span><span class="h">17H00<br>19H30</span><span class="a">Culte de restauration et délivrance</span></li>
-<li><span class="j">Dimanche</span><span class="h">08H30<br>11H30</span><span class="a">Culte d'action de grâce et adoration</span></li>
+<div class="nav-eg">
+<a href="#kinshasa">Kinshasa</a>
+<a href="#mbuba">Mbuba</a>
+<a href="#ngeba">Ngeba</a>
+</div>
+
+<!-- ============ KINSHASA ============ -->
+<article class="eglise" id="kinshasa">
+<div class="eglise-tete">
+<img src="1fd8f9b1-2a0b-4357-99bb-b30ec5580721.jpeg" alt="Pasteur Philippe">
+<div>
+<span class="badge">Église centrale</span>
+<h2>Kinshasa</h2>
+<p class="resp">Responsable : Pasteur Philippe</p>
+</div>
+</div>
+
+<ul class="infos">
+<li><span class="ic">📍</span><div><strong>Adresse</strong><span>Avenue Musendi n° 39 bis, quartier Sans Fil, commune de Mont-Ngafula</span></div></li>
+<li><span class="ic">🧭</span><div><strong>Repère</strong><span>Arrêt Terjaune, entrée Mundabi</span></div></li>
+<li><span class="ic">📞</span><div><strong>Contact</strong><span>Hanania Marcel · <a href="tel:+243892367005">+243 892 367 005</a></span></div></li>
 </ul>
+
+<h3 class="prog-titre">Programme de la semaine</h3>
+<div class="prog">
+<div class="jour"><b>Lundi</b><span class="h">17h30 – 19h30</span><small>Culte des déclarations</small></div>
+<div class="jour"><b>Mercredi</b><span class="h">17h00 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Vendredi</b><span class="h">17h00 – 19h30</span><small>Culte de restauration et délivrance</small></div>
+<div class="jour dim"><b>Dimanche</b><span class="h">8h30 – 11h30</span><small>Culte d'action de grâce et adoration</small></div>
+</div>
+
+<div class="actions">
+<a class="b" href="tel:+243892367005">Appeler</a>
+<a class="b o" href="https://wa.me/243892367005">WhatsApp</a>
+<a class="b o" href="https://www.google.com/maps/search/?api=1&query=Avenue+Musendi+39+bis+Mont-Ngafula+Kinshasa">Itinéraire</a>
+</div>
+</article>
+
+<!-- ============ MBUBA ============ -->
+<article class="eglise" id="mbuba">
+<div class="eglise-tete">
+<img src="IMG_9805.jpeg" alt="Pasteur Paul Mingingi">
+<div>
+<span class="badge bleu">Extension</span>
+<h2>Mbuba</h2>
+<p class="resp">Responsable : Pasteur Paul Mingingi</p>
 </div>
 </div>
 
-<div class="egl" id="mbuba">
-<img class="egl-photo" src="IMG_9805.jpeg" alt="Pasteur Paul Mingingi" onerror="this.style.display='none'">
-<div class="egl-corps">
-<div class="entete"><h2>Extension de Mbuba</h2><span class="lieu">Mbuba, Kongo Central</span></div>
-<dl>
-<dt>Responsable</dt><dd>Pasteur Paul Mingingi</dd>
-<dt>Adresse</dt><dd>Tuyau SEP Congo, M'Buba, Kongo Central</dd>
-<dt>Référence</dt><dd>Derrière le Centre de santé Saint-Pierre</dd>
-<dt>Contact</dt><dd>Évangéliste Pierre Ngimbi<br><a class="appel" href="tel:+243828818842">Appeler +243 828 818 842</a></dd>
-</dl>
-<h3>Programme des cultes</h3>
-<ul class="prog">
-<li><span class="j">Lundi</span><span class="h">17H30<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Mercredi</span><span class="h">17H30<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Vendredi</span><span class="h">17H30<br>20H00</span><span class="a">Culte de délivrance</span></li>
-<li><span class="j">Dimanche</span><span class="h">09H00<br>12H30</span><span class="a">Culte d'action de grâce et d'adoration</span></li>
+<ul class="infos">
+<li><span class="ic">📍</span><div><strong>Adresse</strong><span>Tuyau SEP Congo, M'Buba, Kongo Central</span></div></li>
+<li><span class="ic">🧭</span><div><strong>Repère</strong><span>Derrière le Centre de santé Saint-Pierre</span></div></li>
+<li><span class="ic">📞</span><div><strong>Contact</strong><span>Évangéliste Pierre Ngimbi · <a href="tel:+243828818842">+243 828 818 842</a></span></div></li>
 </ul>
+
+<h3 class="prog-titre">Programme de la semaine</h3>
+<div class="prog">
+<div class="jour"><b>Lundi</b><span class="h">17h30 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Mercredi</b><span class="h">17h30 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Vendredi</b><span class="h">17h30 – 20h00</span><small>Culte de délivrance</small></div>
+<div class="jour dim"><b>Dimanche</b><span class="h">9h00 – 12h30</span><small>Culte d'action de grâce et adoration</small></div>
+</div>
+
+<div class="actions">
+<a class="b" href="tel:+243828818842">Appeler</a>
+<a class="b o" href="https://wa.me/243828818842">WhatsApp</a>
+<a class="b o" href="https://www.google.com/maps/search/?api=1&query=Tuyau+SEP+Congo+Mbuba+Kongo+Central">Itinéraire</a>
+</div>
+</article>
+
+<!-- ============ NGEBA ============ -->
+<article class="eglise" id="ngeba">
+<div class="eglise-tete">
+<img src="CE1D8679-7EE4-41B0-93B4-EC949470988C.png" alt="Pasteur David Mbetolo">
+<div>
+<span class="badge bleu">Extension</span>
+<h2>Ngeba</h2>
+<p class="resp">Responsable : Pasteur David Mbetolo</p>
 </div>
 </div>
 
-<div class="egl" id="ngeba">
-<img class="egl-photo" src="CE1D8679-7EE4-41B0-93B4-EC949470988C.png" alt="Pasteur David Mbetolo" onerror="this.style.display='none'">
-<div class="egl-corps">
-<div class="entete"><h2>Extension de Ngeba</h2><span class="lieu">Ngeba, Kongo Central</span></div>
-<dl>
-<dt>Responsable</dt><dd>Pasteur David Mbetolo</dd>
-<dt>Adresse</dt><dd>Arrêt Ngeba</dd>
-<dt>Référence</dt><dd>Église Papa Toko</dd>
-<dt>Contact</dt><dd>Diacre Épaphrase, assistant du pasteur<br><a class="appel" href="tel:+243847470381">Appeler +243 847 470 381</a></dd>
-</dl>
-<h3>Programme des cultes</h3>
-<ul class="prog">
-<li><span class="j">Lundi</span><span class="h">17H30<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Mercredi</span><span class="h">17H30<br>19H30</span><span class="a">Culte d'enseignements</span></li>
-<li><span class="j">Vendredi</span><span class="h">17H30<br>20H00</span><span class="a">Culte de délivrance</span></li>
-<li><span class="j">Dimanche</span><span class="h">09H00<br>12H30</span><span class="a">Culte d'action de grâce et d'adoration</span></li>
+<ul class="infos">
+<li><span class="ic">📍</span><div><strong>Adresse</strong><span>Arrêt Ngeba</span></div></li>
+<li><span class="ic">🧭</span><div><strong>Repère</strong><span>Église Papa Toko</span></div></li>
+<li><span class="ic">📞</span><div><strong>Contact</strong><span>Diacre Épaphrase, assistant du pasteur · <a href="tel:+243847470381">+243 847 470 381</a></span></div></li>
 </ul>
+
+<h3 class="prog-titre">Programme de la semaine</h3>
+<div class="prog">
+<div class="jour"><b>Lundi</b><span class="h">17h30 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Mercredi</b><span class="h">17h30 – 19h30</span><small>Culte d'enseignements</small></div>
+<div class="jour"><b>Vendredi</b><span class="h">17h30 – 20h00</span><small>Culte de délivrance</small></div>
+<div class="jour dim"><b>Dimanche</b><span class="h">9h00 – 12h30</span><small>Culte d'action de grâce et adoration</small></div>
 </div>
+
+<div class="actions">
+<a class="b" href="tel:+243847470381">Appeler</a>
+<a class="b o" href="https://wa.me/243847470381">WhatsApp</a>
+<a class="b o" href="https://www.google.com/maps/search/?api=1&query=Ngeba+Kongo+Central">Itinéraire</a>
 </div>
+</article>
 
 </section>
 
 <footer>
-<p>© 2026 Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ</p>
+<p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p>
 </footer>
+
 </body>
 </html>
