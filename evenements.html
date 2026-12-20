@@ -26,24 +26,7 @@
 
 <section>
 <h2>Prochains événements</h2>
-
-<div class="vide">
-<span class="ico">📅</span>
-<h3>Aucun événement annoncé</h3>
-<p>Les prochaines dates seront publiées ici. Restez connectés.</p>
-</div>
-
-<!--
-MODÈLE À COPIER POUR CHAQUE ÉVÉNEMENT
-
-<div class="evt">
-  <div class="date-badge"><b>DÉC</b><span>25</span></div>
-  <div>
-    <h3>Titre de l'événement</h3>
-    <p>Lieu · Heure</p>
-  </div>
-</div>
--->
+<div id="zone"><div class="vide"><span class="ico">📅</span><h3>Chargement…</h3></div></div>
 </section>
 
 <section class="eglises">
@@ -64,5 +47,34 @@ MODÈLE À COPIER POUR CHAQUE ÉVÉNEMENT
 </section>
 
 <footer><p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  "https://errlcstjuotsehathphs.supabase.co",
+  "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
+);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const MOIS = ["JAN","FÉV","MARS","AVR","MAI","JUIN","JUIL","AOÛT","SEPT","OCT","NOV","DÉC"];
+
+(async () => {
+  const zone = document.getElementById("zone");
+  const d = new Date();
+  const auj = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const {data, error} = await sb.from("evenements").select("*").gte("date_evt", auj).order("date_evt",{ascending:true});
+  if(error || !data || !data.length){
+    zone.innerHTML = '<div class="vide"><span class="ico">📅</span><h3>Aucun événement annoncé</h3><p>Les prochaines dates seront publiées ici. Restez connectés.</p></div>';
+    return;
+  }
+  zone.innerHTML = data.map(e => {
+    const [y,m,j] = e.date_evt.split("-");
+    const detail = [e.heure, e.lieu].filter(Boolean).map(esc).join(" · ");
+    return `<div class="evt">
+      <div class="date-badge"><b>${MOIS[parseInt(m,10)-1]}</b><span>${parseInt(j,10)}</span></div>
+      <div><h3>${esc(e.titre)}</h3>${detail ? `<p>${detail}</p>` : ""}</div>
+    </div>`;
+  }).join("");
+})();
+</script>
 </body>
 </html>
