@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<title>Administration — Hôtellerie Nouvelle de Jésus-Christ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.stats{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);max-width:640px;margin:0 auto 22px}
+.stat{padding:16px 8px;border-radius:16px;background:var(--verre);border:1px solid #fff;border-top:4px solid var(--rouge);box-shadow:var(--ombre)}
+.stat b{display:block;font-family:var(--serif);font-size:1.8rem;color:var(--bleu)}
+.stat span{font-size:.8rem;color:var(--gris)}
+.filtres{display:flex;justify-content:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filtres button{padding:9px 18px;border-radius:999px;border:1px solid var(--or);background:var(--verre);color:var(--bleu);font-weight:700;font-family:inherit;cursor:pointer}
+.filtres button.on{background:var(--bleu);color:#fff}
+.membre{max-width:640px;margin:0 auto 14px;padding:16px 18px;text-align:left;border-radius:18px;background:var(--verre);border:1px solid #fff;border-left:5px solid var(--or);box-shadow:var(--ombre)}
+.membre.en_attente{border-left-color:var(--rouge)}
+.membre.valide{border-left-color:#1e9e4a}
+.membre h3{margin:0 0 2px;font-size:1.1rem}
+.membre p{margin:2px 0;color:var(--gris);font-size:.92rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#eaf0ff;color:var(--bleu)}
+.tag.en_attente{background:#fde8ea;color:#a1121c}
+.tag.valide{background:#e6f6ea;color:#17692f}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{padding:9px 16px;border:0;border-radius:999px;font-weight:700;font-family:inherit;cursor:pointer;color:#fff}
+.v{background:#1e9e4a}.r{background:#c81d24}.s{background:#6b7280}
+#etat{max-width:640px;margin:0 auto 18px;font-weight:600}
+</style>
+</head>
+<body>
+
+<nav>
+<a href="index.html">Accueil</a>
+<a href="eglises.html">Églises</a>
+<a href="connexion.html">Espace membre</a>
+<a href="admin.html">Administration</a>
+</nav>
+
+<div class="titre"><h1>Administration</h1><p>Gérez les membres de la communauté.</p></div>
+
+<section>
+<p id="etat">Vérification de votre accès…</p>
+<div id="contenu" style="display:none">
+<div class="stats">
+<div class="stat"><b id="nAtt">0</b><span>En attente</span></div>
+<div class="stat"><b id="nVal">0</b><span>Validés</span></div>
+<div class="stat"><b id="nTot">0</b><span>Total</span></div>
+</div>
+<div class="filtres">
+<button id="fAtt" class="on" type="button">En attente</button>
+<button id="fTous" type="button">Tous</button>
+</div>
+<div id="liste"></div>
+</div>
+</section>
+
+<footer><p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  "https://errlcstjuotsehathphs.supabase.co",
+  "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
+);
+const $ = id => document.getElementById(id);
+let membres = [], eglises = {}, filtre = "att";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function nomDe(p){return p.nom_complet||p.nom||p.full_name||"Sans nom";}
+
+async function demarrer(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){
+    $("etat").innerHTML = 'Vous devez vous connecter. <a class="b" href="connexion.html">Se connecter</a>';
+    return;
+  }
+  const {data:moi} = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if(!moi || moi.statut !== "valide" || !["super_admin","admin"].includes(moi.role)){
+    $("etat").textContent = "Accès réservé aux administrateurs.";
+    return;
+  }
+  $("etat").style.display = "none";
+  $("contenu").style.display = "block";
+  await charger();
+}
+
+async function charger(){
+  const [m, e] = await Promise.all([
+    sb.from("profiles").select("*"),
+    sb.from("eglises").select("*")
+  ]);
+  if(m.error){ $("etat").style.display="block"; $("etat").textContent = "Erreur : " + m.error.message; return; }
+  membres = m.data || [];
+  (e.data||[]).forEach(x => eglises[x.id] = x.nom || x.name);
+  afficher();
+}
+
+function afficher(){
+  const att = membres.filter(p => p.statut === "en_attente").length;
+  const val = membres.filter(p => p.statut === "valide").length;
+  $("nAtt").textContent = att; $("nVal").textContent = val; $("nTot").textContent = membres.length;
+
+  const liste = filtre === "att" ? membres.filter(p => p.statut === "en_attente") : membres;
+  if(!liste.length){ $("liste").innerHTML = '<p>Aucun membre à afficher.</p>'; return; }
+
+  $("liste").innerHTML = liste.map(p => `
+    <div class="membre ${esc(p.statut)}">
+      <h3>${esc(nomDe(p))} <span class="tag ${esc(p.statut)}">${esc(p.statut)}</span></h3>
+      <p>Église : ${esc(eglises[p.eglise_id] || "—")} · Rôle : ${esc(p.role)}</p>
+      ${p.telephone ? `<p>Tél. : ${esc(p.telephone)}</p>` : ""}
+      <div class="btns">
+        <button class="v" data-id="${esc(p.id)}" data-s="valide">Valider</button>
+        <button class="r" data-id="${esc(p.id)}" data-s="refuse">Refuser</button>
+        <button class="s" data-id="${esc(p.id)}" data-s="suspendu">Suspendre</button>
+      </div>
+    </div>`).join("");
+}
+
+$("liste").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-id]");
+  if(!b) return;
+  b.disabled = true;
+  const {error} = await sb.from("profiles").update({statut: b.dataset.s}).eq("id", b.dataset.id);
+  if(error){ alert("Erreur : " + error.message); b.disabled = false; return; }
+  const p = membres.find(x => x.id === b.dataset.id);
+  if(p) p.statut = b.dataset.s;
+  afficher();
+});
+
+$("fAtt").onclick = () => { filtre="att"; $("fAtt").className="on"; $("fTous").className=""; afficher(); };
+$("fTous").onclick = () => { filtre="tous"; $("fTous").className="on"; $("fAtt").className=""; afficher(); };
+
+demarrer();
+</script>
+</body>
+</html>
