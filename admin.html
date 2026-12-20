@@ -35,6 +35,7 @@
 .formu input{width:100%;padding:12px 14px;font-size:1rem;border:1.5px solid #c9d3ee;border-radius:12px;background:#fff;font-family:inherit}
 .formu input:focus{outline:none;border-color:var(--bleu);box-shadow:0 0 0 3px rgba(11,46,153,.15)}
 .formu button{width:100%;margin-top:16px;cursor:pointer;font-family:inherit}
+.formu button:disabled{opacity:.6;cursor:wait}
 .liste-t{max-width:640px;margin:0 auto 10px;text-align:left;font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--bleu)}
 #etat{max-width:640px;margin:0 auto 18px;font-weight:600}
 #info{max-width:640px;margin:0 auto 14px;padding:12px;border-radius:12px;font-weight:600;display:none}
@@ -129,12 +130,19 @@ const sb = supabase.createClient(
   "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
 );
 const $ = id => document.getElementById(id);
-let membres = [], eglises = {}, filtre = "att";
+let membres = [], eglises = {}, filtre = "att", moiId = null, timerInfo = null;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function nomDe(p){return p.nom_complet||p.nom||p.full_name||"Sans nom";}
 function dateFr(d){ if(!d) return ""; const [y,m,j]=d.split("-"); return j+"/"+m+"/"+y; }
-function info(t,type){ const i=$("info"); i.textContent=t; i.className=type; setTimeout(()=>{i.className="";},4000); }
+function info(t,type){
+  const i=$("info");
+  i.textContent=t; i.className=type;
+  try{ i.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){}
+  clearTimeout(timerInfo);
+  timerInfo=setTimeout(()=>{i.className="";},5000);
+}
+const REFUS = "Action refusée : droits insuffisants ou élément introuvable.";
 
 async function demarrer(){
   const {data:{session}} = await sb.auth.getSession();
@@ -142,7 +150,8 @@ async function demarrer(){
     $("etat").innerHTML = 'Vous devez vous connecter. <a class="b" href="connexion.html">Se connecter</a>';
     return;
   }
-  const {data:moi} = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  moiId = session.user.id;
+  const {data:moi} = await sb.from("profiles").select("*").eq("id", moiId).maybeSingle();
   if(!moi || moi.statut !== "valide" || !["super_admin","admin"].includes(moi.role)){
     $("etat").textContent = "Accès réservé aux administrateurs.";
     return;
@@ -182,26 +191,33 @@ function afficherMembres(){
   $("nAtt").textContent = att; $("nVal").textContent = val; $("nTot").textContent = membres.length;
   const liste = filtre === "att" ? membres.filter(p => p.statut === "en_attente") : membres;
   if(!liste.length){ $("liste").innerHTML = '<p>Aucun membre à afficher.</p>'; return; }
-  $("liste").innerHTML = liste.map(p => `
+  $("liste").innerHTML = liste.map(p => {
+    const moi = p.id === moiId;
+    return `
     <div class="membre ${esc(p.statut)}">
       <h3>${esc(nomDe(p))} <span class="tag ${esc(p.statut)}">${esc(p.statut)}</span></h3>
       <p>Église : ${esc(eglises[p.eglise_id] || "—")} · Rôle : ${esc(p.role)}</p>
       ${p.telephone ? `<p>Tél. : ${esc(p.telephone)}</p>` : ""}
+      ${moi ? `<p><b>C'est vous</b> (actions désactivées)</p>` : `
       <div class="btns">
         <button class="v" data-id="${esc(p.id)}" data-s="valide">Valider</button>
         <button class="r" data-id="${esc(p.id)}" data-s="refuse">Refuser</button>
         <button class="s" data-id="${esc(p.id)}" data-s="suspendu">Suspendre</button>
-      </div>
-    </div>`).join("");
+      </div>`}
+    </div>`;
+  }).join("");
 }
 $("liste").addEventListener("click", async ev => {
   const b = ev.target.closest("button[data-id]");
   if(!b) return;
+  if(b.dataset.id === moiId) return;
   b.disabled = true;
-  const {error} = await sb.from("profiles").update({statut: b.dataset.s}).eq("id", b.dataset.id);
+  const {data, error} = await sb.from("profiles").update({statut: b.dataset.s}).eq("id", b.dataset.id).select();
   if(error){ info("Erreur : " + error.message, "err"); b.disabled = false; return; }
+  if(!data || !data.length){ info(REFUS, "err"); b.disabled = false; return; }
   const p = membres.find(x => x.id === b.dataset.id);
   if(p) p.statut = b.dataset.s;
+  info("Statut mis à jour.", "ok");
   afficherMembres();
 });
 $("fAtt").onclick = () => { filtre="att"; $("fAtt").className="on"; $("fTous").className=""; afficherMembres(); };
@@ -209,7 +225,9 @@ $("fTous").onclick = () => { filtre="tous"; $("fTous").className="on"; $("fAtt")
 
 /* ---------- Prédications ---------- */
 async function chargerP(){
-  const {data, error} = await sb.from("predications").select("*").order("date_pred",{ascending:false,nullsFirst:false}).order("id",{ascending:false});
+  const {data, error} = await sb.from("predications").select("*")
+    .order("date_pred",{ascending:false,nullsFirst:false})
+    .order("created_at",{ascending:false});
   if(error){ $("listeP").innerHTML = '<p>Erreur : '+esc(error.message)+'</p>'; return; }
   if(!data.length){ $("listeP").innerHTML = '<p>Aucune prédication publiée.</p>'; return; }
   $("listeP").innerHTML = data.map(p => `
@@ -217,20 +235,24 @@ async function chargerP(){
       <h3>${esc(p.titre)}</h3>
       <p>${esc(p.predicateur||"")} ${p.date_pred ? "· "+dateFr(p.date_pred) : ""}</p>
       ${p.lien ? `<p>${esc(p.lien)}</p>` : ""}
-      <div class="btns"><button class="r" data-del="predications" data-id="${p.id}">Supprimer</button></div>
+      <div class="btns"><button class="r" data-del="predications" data-id="${esc(p.id)}">Supprimer</button></div>
     </div>`).join("");
 }
 $("fP").onsubmit = async ev => {
   ev.preventDefault();
+  const btn = ev.target.querySelector("button[type=submit]");
   const lien = $("pLien").value.trim();
   if(lien && !/^https?:\/\//i.test(lien)){ info("Le lien doit commencer par https://", "err"); return; }
-  const {error} = await sb.from("predications").insert({
+  btn.disabled = true;
+  const {data, error} = await sb.from("predications").insert({
     titre: $("pTitre").value.trim(),
     predicateur: $("pPred").value.trim() || null,
     date_pred: $("pDate").value || null,
     lien: lien || null
-  });
+  }).select();
+  btn.disabled = false;
   if(error){ info("Erreur : " + error.message, "err"); return; }
+  if(!data || !data.length){ info(REFUS, "err"); return; }
   $("fP").reset();
   info("Prédication publiée.", "ok");
   chargerP();
@@ -245,18 +267,22 @@ async function chargerE(){
     <div class="membre">
       <h3>${esc(p.titre)}</h3>
       <p>${dateFr(p.date_evt)} ${p.heure ? "· "+esc(p.heure) : ""} ${p.lieu ? "· "+esc(p.lieu) : ""}</p>
-      <div class="btns"><button class="r" data-del="evenements" data-id="${p.id}">Supprimer</button></div>
+      <div class="btns"><button class="r" data-del="evenements" data-id="${esc(p.id)}">Supprimer</button></div>
     </div>`).join("");
 }
 $("fE").onsubmit = async ev => {
   ev.preventDefault();
-  const {error} = await sb.from("evenements").insert({
+  const btn = ev.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  const {data, error} = await sb.from("evenements").insert({
     titre: $("eTitre").value.trim(),
     date_evt: $("eDate").value,
     heure: $("eHeure").value.trim() || null,
     lieu: $("eLieu").value.trim() || null
-  });
+  }).select();
+  btn.disabled = false;
   if(error){ info("Erreur : " + error.message, "err"); return; }
+  if(!data || !data.length){ info(REFUS, "err"); return; }
   $("fE").reset();
   info("Événement publié.", "ok");
   chargerE();
@@ -267,10 +293,14 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("button[data-del]");
   if(!b) return;
   if(!confirm("Supprimer définitivement ?")) return;
-  const {error} = await sb.from(b.dataset.del).delete().eq("id", b.dataset.id);
-  if(error){ info("Erreur : " + error.message, "err"); return; }
+  b.disabled = true;
+  const table = b.dataset.del;
+  if(table !== "predications" && table !== "evenements") return;
+  const {data, error} = await sb.from(table).delete().eq("id", b.dataset.id).select();
+  if(error){ info("Erreur : " + error.message, "err"); b.disabled = false; return; }
+  if(!data || !data.length){ info(REFUS, "err"); b.disabled = false; return; }
   info("Supprimé.", "ok");
-  b.dataset.del === "predications" ? chargerP() : chargerE();
+  table === "predications" ? chargerP() : chargerE();
 });
 
 demarrer();
