@@ -12,6 +12,9 @@
 .stat{padding:16px 8px;border-radius:16px;background:var(--verre);border:1px solid #fff;border-top:4px solid var(--rouge);box-shadow:var(--ombre)}
 .stat b{display:block;font-family:var(--serif);font-size:1.8rem;color:var(--bleu)}
 .stat span{font-size:.8rem;color:var(--gris)}
+.onglets{display:flex;max-width:640px;margin:0 auto 20px;padding:5px;border-radius:999px;background:var(--verre);border:1px solid var(--or);box-shadow:var(--ombre)}
+.onglets button{flex:1;padding:11px 6px;border:0;border-radius:999px;background:transparent;color:var(--bleu);font-weight:700;font-size:.95rem;font-family:inherit;cursor:pointer}
+.onglets button.on{background:linear-gradient(135deg,var(--bleu),#1a4bd6);color:#fff}
 .filtres{display:flex;justify-content:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
 .filtres button{padding:9px 18px;border-radius:999px;border:1px solid var(--or);background:var(--verre);color:var(--bleu);font-weight:700;font-family:inherit;cursor:pointer}
 .filtres button.on{background:var(--bleu);color:#fff}
@@ -19,14 +22,26 @@
 .membre.en_attente{border-left-color:var(--rouge)}
 .membre.valide{border-left-color:#1e9e4a}
 .membre h3{margin:0 0 2px;font-size:1.1rem}
-.membre p{margin:2px 0;color:var(--gris);font-size:.92rem}
+.membre p{margin:2px 0;color:var(--gris);font-size:.92rem;word-break:break-word}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#eaf0ff;color:var(--bleu)}
 .tag.en_attente{background:#fde8ea;color:#a1121c}
 .tag.valide{background:#e6f6ea;color:#17692f}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .btns button{padding:9px 16px;border:0;border-radius:999px;font-weight:700;font-family:inherit;cursor:pointer;color:#fff}
 .v{background:#1e9e4a}.r{background:#c81d24}.s{background:#6b7280}
+.formu{max-width:640px;margin:0 auto 22px;padding:20px;text-align:left}
+.formu h3{text-align:center;margin-bottom:6px}
+.formu label{display:block;margin:12px 0 5px;font-weight:600;font-size:.92rem}
+.formu input{width:100%;padding:12px 14px;font-size:1rem;border:1.5px solid #c9d3ee;border-radius:12px;background:#fff;font-family:inherit}
+.formu input:focus{outline:none;border-color:var(--bleu);box-shadow:0 0 0 3px rgba(11,46,153,.15)}
+.formu button{width:100%;margin-top:16px;cursor:pointer;font-family:inherit}
+.liste-t{max-width:640px;margin:0 auto 10px;text-align:left;font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--bleu)}
 #etat{max-width:640px;margin:0 auto 18px;font-weight:600}
+#info{max-width:640px;margin:0 auto 14px;padding:12px;border-radius:12px;font-weight:600;display:none}
+#info.ok{display:block;background:#e6f6ea;color:#17692f}
+#info.err{display:block;background:#fde8ea;color:#a1121c}
+.pan{display:none}
+.pan.on{display:block}
 </style>
 </head>
 <body>
@@ -34,15 +49,26 @@
 <nav>
 <a href="index.html">Accueil</a>
 <a href="eglises.html">Églises</a>
+<a href="predications.html">Prédications</a>
+<a href="evenements.html">Événements</a>
 <a href="connexion.html">Espace membre</a>
-<a href="admin.html">Administration</a>
 </nav>
 
-<div class="titre"><h1>Administration</h1><p>Gérez les membres de la communauté.</p></div>
+<div class="titre"><h1>Administration</h1><p>Membres, prédications et événements.</p></div>
 
 <section>
 <p id="etat">Vérification de votre accès…</p>
 <div id="contenu" style="display:none">
+
+<div class="onglets">
+<button id="oM" class="on" type="button">Membres</button>
+<button id="oP" type="button">Prédications</button>
+<button id="oE" type="button">Événements</button>
+</div>
+<div id="info"></div>
+
+<!-- MEMBRES -->
+<div id="pM" class="pan on">
 <div class="stats">
 <div class="stat"><b id="nAtt">0</b><span>En attente</span></div>
 <div class="stat"><b id="nVal">0</b><span>Validés</span></div>
@@ -53,6 +79,44 @@
 <button id="fTous" type="button">Tous</button>
 </div>
 <div id="liste"></div>
+</div>
+
+<!-- PRÉDICATIONS -->
+<div id="pP" class="pan">
+<form id="fP" class="c formu">
+<h3>Ajouter une prédication</h3>
+<label for="pTitre">Titre *</label>
+<input id="pTitre" required>
+<label for="pPred">Prédicateur</label>
+<input id="pPred" placeholder="Ex. Apôtre Samuel Mpiana">
+<label for="pDate">Date</label>
+<input id="pDate" type="date">
+<label for="pLien">Lien (YouTube, Facebook, audio…)</label>
+<input id="pLien" type="url" placeholder="https://…">
+<button class="b" type="submit">Publier</button>
+</form>
+<div class="liste-t">Prédications publiées</div>
+<div id="listeP"></div>
+</div>
+
+<!-- ÉVÉNEMENTS -->
+<div id="pE" class="pan">
+<form id="fE" class="c formu">
+<h3>Ajouter un événement</h3>
+<label for="eTitre">Titre *</label>
+<input id="eTitre" required>
+<label for="eDate">Date *</label>
+<input id="eDate" type="date" required>
+<label for="eHeure">Heure</label>
+<input id="eHeure" placeholder="Ex. 15h00">
+<label for="eLieu">Lieu</label>
+<input id="eLieu" placeholder="Ex. Église centrale, Kinshasa">
+<button class="b" type="submit">Publier</button>
+</form>
+<div class="liste-t">Événements publiés</div>
+<div id="listeE"></div>
+</div>
+
 </div>
 </section>
 
@@ -69,6 +133,8 @@ let membres = [], eglises = {}, filtre = "att";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function nomDe(p){return p.nom_complet||p.nom||p.full_name||"Sans nom";}
+function dateFr(d){ if(!d) return ""; const [y,m,j]=d.split("-"); return j+"/"+m+"/"+y; }
+function info(t,type){ const i=$("info"); i.textContent=t; i.className=type; setTimeout(()=>{i.className="";},4000); }
 
 async function demarrer(){
   const {data:{session}} = await sb.auth.getSession();
@@ -83,28 +149,39 @@ async function demarrer(){
   }
   $("etat").style.display = "none";
   $("contenu").style.display = "block";
-  await charger();
+  await chargerMembres();
+  await chargerP();
+  await chargerE();
 }
 
-async function charger(){
+/* ---------- Onglets ---------- */
+function ouvrir(x){
+  ["M","P","E"].forEach(k => {
+    $("o"+k).className = k===x ? "on" : "";
+    $("p"+k).className = k===x ? "pan on" : "pan";
+  });
+}
+$("oM").onclick = () => ouvrir("M");
+$("oP").onclick = () => ouvrir("P");
+$("oE").onclick = () => ouvrir("E");
+
+/* ---------- Membres ---------- */
+async function chargerMembres(){
   const [m, e] = await Promise.all([
     sb.from("profiles").select("*"),
     sb.from("eglises").select("*")
   ]);
-  if(m.error){ $("etat").style.display="block"; $("etat").textContent = "Erreur : " + m.error.message; return; }
+  if(m.error){ info("Erreur : " + m.error.message, "err"); return; }
   membres = m.data || [];
   (e.data||[]).forEach(x => eglises[x.id] = x.nom || x.name);
-  afficher();
+  afficherMembres();
 }
-
-function afficher(){
+function afficherMembres(){
   const att = membres.filter(p => p.statut === "en_attente").length;
   const val = membres.filter(p => p.statut === "valide").length;
   $("nAtt").textContent = att; $("nVal").textContent = val; $("nTot").textContent = membres.length;
-
   const liste = filtre === "att" ? membres.filter(p => p.statut === "en_attente") : membres;
   if(!liste.length){ $("liste").innerHTML = '<p>Aucun membre à afficher.</p>'; return; }
-
   $("liste").innerHTML = liste.map(p => `
     <div class="membre ${esc(p.statut)}">
       <h3>${esc(nomDe(p))} <span class="tag ${esc(p.statut)}">${esc(p.statut)}</span></h3>
@@ -117,20 +194,84 @@ function afficher(){
       </div>
     </div>`).join("");
 }
-
 $("liste").addEventListener("click", async ev => {
   const b = ev.target.closest("button[data-id]");
   if(!b) return;
   b.disabled = true;
   const {error} = await sb.from("profiles").update({statut: b.dataset.s}).eq("id", b.dataset.id);
-  if(error){ alert("Erreur : " + error.message); b.disabled = false; return; }
+  if(error){ info("Erreur : " + error.message, "err"); b.disabled = false; return; }
   const p = membres.find(x => x.id === b.dataset.id);
   if(p) p.statut = b.dataset.s;
-  afficher();
+  afficherMembres();
 });
+$("fAtt").onclick = () => { filtre="att"; $("fAtt").className="on"; $("fTous").className=""; afficherMembres(); };
+$("fTous").onclick = () => { filtre="tous"; $("fTous").className="on"; $("fAtt").className=""; afficherMembres(); };
 
-$("fAtt").onclick = () => { filtre="att"; $("fAtt").className="on"; $("fTous").className=""; afficher(); };
-$("fTous").onclick = () => { filtre="tous"; $("fTous").className="on"; $("fAtt").className=""; afficher(); };
+/* ---------- Prédications ---------- */
+async function chargerP(){
+  const {data, error} = await sb.from("predications").select("*").order("date_pred",{ascending:false,nullsFirst:false}).order("id",{ascending:false});
+  if(error){ $("listeP").innerHTML = '<p>Erreur : '+esc(error.message)+'</p>'; return; }
+  if(!data.length){ $("listeP").innerHTML = '<p>Aucune prédication publiée.</p>'; return; }
+  $("listeP").innerHTML = data.map(p => `
+    <div class="membre">
+      <h3>${esc(p.titre)}</h3>
+      <p>${esc(p.predicateur||"")} ${p.date_pred ? "· "+dateFr(p.date_pred) : ""}</p>
+      ${p.lien ? `<p>${esc(p.lien)}</p>` : ""}
+      <div class="btns"><button class="r" data-del="predications" data-id="${p.id}">Supprimer</button></div>
+    </div>`).join("");
+}
+$("fP").onsubmit = async ev => {
+  ev.preventDefault();
+  const lien = $("pLien").value.trim();
+  if(lien && !/^https?:\/\//i.test(lien)){ info("Le lien doit commencer par https://", "err"); return; }
+  const {error} = await sb.from("predications").insert({
+    titre: $("pTitre").value.trim(),
+    predicateur: $("pPred").value.trim() || null,
+    date_pred: $("pDate").value || null,
+    lien: lien || null
+  });
+  if(error){ info("Erreur : " + error.message, "err"); return; }
+  $("fP").reset();
+  info("Prédication publiée.", "ok");
+  chargerP();
+};
+
+/* ---------- Événements ---------- */
+async function chargerE(){
+  const {data, error} = await sb.from("evenements").select("*").order("date_evt",{ascending:false});
+  if(error){ $("listeE").innerHTML = '<p>Erreur : '+esc(error.message)+'</p>'; return; }
+  if(!data.length){ $("listeE").innerHTML = '<p>Aucun événement publié.</p>'; return; }
+  $("listeE").innerHTML = data.map(p => `
+    <div class="membre">
+      <h3>${esc(p.titre)}</h3>
+      <p>${dateFr(p.date_evt)} ${p.heure ? "· "+esc(p.heure) : ""} ${p.lieu ? "· "+esc(p.lieu) : ""}</p>
+      <div class="btns"><button class="r" data-del="evenements" data-id="${p.id}">Supprimer</button></div>
+    </div>`).join("");
+}
+$("fE").onsubmit = async ev => {
+  ev.preventDefault();
+  const {error} = await sb.from("evenements").insert({
+    titre: $("eTitre").value.trim(),
+    date_evt: $("eDate").value,
+    heure: $("eHeure").value.trim() || null,
+    lieu: $("eLieu").value.trim() || null
+  });
+  if(error){ info("Erreur : " + error.message, "err"); return; }
+  $("fE").reset();
+  info("Événement publié.", "ok");
+  chargerE();
+};
+
+/* ---------- Suppression ---------- */
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-del]");
+  if(!b) return;
+  if(!confirm("Supprimer définitivement ?")) return;
+  const {error} = await sb.from(b.dataset.del).delete().eq("id", b.dataset.id);
+  if(error){ info("Erreur : " + error.message, "err"); return; }
+  info("Supprimé.", "ok");
+  b.dataset.del === "predications" ? chargerP() : chargerE();
+});
 
 demarrer();
 </script>
