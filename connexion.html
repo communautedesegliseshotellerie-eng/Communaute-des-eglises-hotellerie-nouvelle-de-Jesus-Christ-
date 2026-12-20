@@ -2,107 +2,182 @@
 <html lang="fr" translate="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Espace membre</title>
+<title>Espace membre — Hôtellerie Nouvelle de Jésus-Christ</title>
+<link rel="stylesheet" href="style.css">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#f3f6fc;color:#14213d}
-main{max-width:420px;margin:auto;padding:24px 18px}
-h1,h2{color:#0b2e99;text-align:center}
-form,.c{background:#fff;border-radius:16px;padding:18px;border-top:5px solid #e30613;margin-bottom:18px}
-label{display:block;margin:10px 0 4px;font-size:.9rem}
-input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c5cde0;border-radius:10px;font-size:1rem}
-button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;background:#0b2e99;color:#fff;font-size:1rem}
-#msg{text-align:center;font-weight:600;min-height:24px}
-a{color:#0b2e99}
+.boite{max-width:460px;margin:0 auto 22px;text-align:left}
+.boite h2{text-align:center}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:.95rem}
+input,select{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid #c9d3ee;border-radius:12px;background:#fff;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--bleu);box-shadow:0 0 0 3px rgba(11,46,153,.15)}
+button.b{width:100%;margin:18px 0 0;cursor:pointer;font-family:inherit}
+#msg{max-width:460px;margin:0 auto 18px;padding:14px 16px;border-radius:14px;font-weight:600;display:none;text-align:center}
+#msg.ok{display:block;background:#e6f6ea;color:#17692f;border:1px solid #9fd8b0}
+#msg.err{display:block;background:#fde8ea;color:#a1121c;border:1px solid #f1a3aa}
+#msg.info{display:block;background:#eaf0ff;color:#0b2e99;border:1px solid #b4c6f5}
+#espace{display:none}
 </style>
 </head>
 <body>
-<main>
-<p><a href="index.html">← Retour au site</a></p>
-<h1>Espace membre</h1>
-<p id="msg"></p>
 
-<div id="vueAuth">
-<form id="fCo">
+<nav>
+<a href="index.html">Accueil</a>
+<a href="histoire.html">Histoire</a>
+<a href="eglises.html">Églises</a>
+<a href="responsables.html">Responsables</a>
+<a href="predications.html">Prédications</a>
+<a href="evenements.html">Événements</a>
+<a href="contact.html">Contact</a>
+</nav>
+
+<div class="titre"><h1>Espace membre</h1><p>Connectez-vous ou créez votre compte.</p></div>
+
+<section>
+<div id="msg"></div>
+
+<!-- Membre connecté -->
+<div id="espace" class="c boite">
+<h2 id="bonjour">Bienvenue</h2>
+<p id="statut"></p>
+<a id="lienAdmin" class="b" style="display:none;text-align:center;text-decoration:none" href="admin.html">Espace administrateur</a>
+<button class="b o" id="btnOut" type="button">Se déconnecter</button>
+</div>
+
+<!-- Formulaires -->
+<div id="formulaires">
+<form id="fIn" class="c boite">
 <h2>Se connecter</h2>
-<label>E-mail</label><input id="coMail" type="email" required>
-<label>Mot de passe</label><input id="coMdp" type="password" required>
-<button>Se connecter</button>
+<label for="inMail">E-mail</label>
+<input id="inMail" type="email" autocomplete="email" required>
+<label for="inPass">Mot de passe</label>
+<input id="inPass" type="password" autocomplete="current-password" required>
+<button class="b" type="submit">Se connecter</button>
 </form>
 
-<form id="fIn">
+<form id="fUp" class="c boite">
 <h2>S'inscrire</h2>
-<label>Nom complet</label><input id="inNom" required>
-<label>Votre église</label><select id="inEglise" required></select>
-<label>E-mail</label><input id="inMail" type="email" required>
-<label>Mot de passe (8 caractères minimum)</label><input id="inMdp" type="password" minlength="8" required>
-<button>Créer mon compte</button>
+<label for="upNom">Nom complet</label>
+<input id="upNom" type="text" autocomplete="name" required>
+<label for="upEglise">Votre église</label>
+<select id="upEglise" required><option value="">Chargement…</option></select>
+<label for="upMail">E-mail</label>
+<input id="upMail" type="email" autocomplete="email" required>
+<label for="upPass">Mot de passe (8 caractères minimum)</label>
+<input id="upPass" type="password" minlength="8" autocomplete="new-password" required>
+<button class="b" type="submit">Créer mon compte</button>
 </form>
 </div>
+</section>
 
-<div id="vueMembre" class="c" hidden>
-<h2 id="titre"></h2>
-<p id="etat"></p>
-<button id="btnOut">Se déconnecter</button>
-</div>
-</main>
+<footer><p>© Communauté des Églises Hôtellerie Nouvelle de Jésus-Christ · RD Congo</p></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://errlcstjuotsehathphs.supabase.co";
-const SUPABASE_CLE = "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg";
-
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_CLE);
+const sb = supabase.createClient(
+  "https://errlcstjuotsehathphs.supabase.co",
+  "sb_publishable_ff0n4bsuos8sarXc1reDRg_IvSIKSRg"
+);
 const $ = id => document.getElementById(id);
-const dire = (t, ok) => { $("msg").textContent = t; $("msg").style.color = ok ? "#1a7f37" : "#c1121f"; };
 
-async function chargerEglises(){
-  const { data } = await sb.from("eglises").select("id,nom,ville").order("nom");
-  (data || []).forEach(e => {
-    const o = document.createElement("option");
-    o.value = e.id; o.textContent = e.nom + " - " + e.ville;
-    $("inEglise").appendChild(o);
-  });
+function msg(texte, type){
+  const m = $("msg");
+  m.textContent = texte;
+  m.className = type;
+  m.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function traduire(e){
+  const t = (e && e.message) || String(e);
+  if(/invalid login/i.test(t)) return "E-mail ou mot de passe incorrect.";
+  if(/not confirmed/i.test(t)) return "E-mail non confirmé. Contactez l'administrateur.";
+  if(/already registered|already been registered/i.test(t)) return "Ce compte existe déjà : utilisez « Se connecter ».";
+  if(/seconds/i.test(t)) return "Veuillez patienter une minute avant de réessayer.";
+  if(/password/i.test(t)) return "Mot de passe trop court (8 caractères minimum).";
+  return "Erreur : " + t;
 }
 
 async function chargerEglises(){
-  const s = $("inEglise");
-  const { data, error } = await sb.from("eglises").select("id,nom,ville").order("nom");
+  const sel = $("upEglise");
+  const {data, error} = await sb.from("eglises").select("*").order("id");
   if(error || !data || !data.length){
-    s.innerHTML = '<option value="">Aucune église disponible</option>';
-    dire("Liste des églises indisponible : " + (error ? error.message : "table vide"));
+    sel.innerHTML = '<option value="">Aucune église disponible</option>';
     return;
   }
-  s.innerHTML = '<option value="">Choisissez votre église</option>';
-  data.forEach(e => {
-    const o = document.createElement("option");
-    o.value = e.id; o.textContent = e.nom + " - " + e.ville;
-    s.appendChild(o);
-  });
+  sel.innerHTML = '<option value="">Choisissez votre église</option>' +
+    data.map(e => '<option value="'+e.id+'">'+(e.nom||e.name||("Église "+e.id))+'</option>').join("");
 }
 
-$("fIn").onsubmit = async e => {
-  e.preventDefault();
-  const { error } = await sb.auth.signUp({
-    email: $("inMail").value, password: $("inMdp").value,
-    options:{ data:{ nom: $("inNom").value.trim(), eglise_id: $("inEglise").value } }
+async function afficher(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){
+    $("espace").style.display = "none";
+    $("formulaires").style.display = "block";
+    return;
+  }
+  const user = session.user;
+  const {data:profil, error} = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const meta = user.user_metadata || {};
+  const nom = (profil && (profil.nom_complet||profil.nom||profil.full_name)) || meta.nom_complet || user.email;
+
+  $("formulaires").style.display = "none";
+  $("espace").style.display = "block";
+  $("bonjour").textContent = "Bienvenue, " + nom;
+
+  const statut = profil ? profil.statut : null;
+  const role = profil ? profil.role : null;
+  if(!profil){
+    $("statut").textContent = "Connecté. Votre profil n'est pas encore créé" + (error ? " ("+error.message+")" : "") + ".";
+  }else if(statut === "valide"){
+    $("statut").textContent = "Votre compte est validé. Vous faites partie de la communauté.";
+  }else if(statut === "en_attente"){
+    $("statut").textContent = "Votre compte est en attente de validation par l'administrateur.";
+  }else{
+    $("statut").textContent = "Statut du compte : " + statut + ". Contactez l'administrateur.";
+  }
+  $("lienAdmin").style.display = (statut === "valide" && (role === "super_admin" || role === "admin")) ? "block" : "none";
+}
+
+$("fIn").onsubmit = async ev => {
+  ev.preventDefault();
+  msg("Connexion en cours…", "info");
+  const {error} = await sb.auth.signInWithPassword({
+    email: $("inMail").value.trim(),
+    password: $("inPass").value
   });
-  if(error) return dire("Erreur : " + error.message);
-  dire("Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.", true);
-  e.target.reset();
+  if(error){ msg(traduire(error), "err"); return; }
+  msg("Connexion réussie.", "ok");
+  await afficher();
 };
 
-$("fCo").onsubmit = async e => {
-  e.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({ email: $("coMail").value, password: $("coMdp").value });
-  if(error) return dire("E-mail ou mot de passe incorrect.");
-  dire("", true); afficher();
+$("fUp").onsubmit = async ev => {
+  ev.preventDefault();
+  msg("Création du compte…", "info");
+  const nom = $("upNom").value.trim();
+  const eglise = $("upEglise").value;
+  const {data, error} = await sb.auth.signUp({
+    email: $("upMail").value.trim(),
+    password: $("upPass").value,
+    options: { data: { nom_complet: nom, nom: nom, full_name: nom, eglise_id: eglise } }
+  });
+  if(error){ msg(traduire(error), "err"); return; }
+  if(data.session){
+    msg("Compte créé. Il sera activé après validation par l'administrateur.", "ok");
+    await afficher();
+  }else{
+    msg("Compte créé. Vous pouvez maintenant vous connecter.", "ok");
+  }
 };
 
-$("btnOut").onclick = async () => { await sb.auth.signOut(); afficher(); };
+$("btnOut").onclick = async () => {
+  await sb.auth.signOut();
+  msg("Vous êtes déconnecté.", "info");
+  await afficher();
+};
 
-chargerEglises(); afficher();
+chargerEglises();
+afficher();
 </script>
 </body>
 </html>
